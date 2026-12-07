@@ -171,6 +171,24 @@ class GumballMachineTest {
     }
 
     @Test
+    void regressionLastGumballDispenseClearsCoinAndPreservesInvariant() {
+        // Arrange
+        GumballMachine machine = new GumballMachine(1);
+
+        // Act
+        boolean coinAccepted = machine.insertCoin();
+        boolean gumballDispensed = machine.turnCrank();
+
+        // Assert
+        assertTrue(coinAccepted);
+        assertTrue(gumballDispensed);
+        assertEquals(GumballMachine.State.SOLD_OUT, machine.getState());
+        assertEquals(0, machine.getGumballs());
+        assertEquals(1, machine.getDispensed());
+        assertFalse(machine.hasCoin(), "I3 requires hasCoin to be false outside READY");
+    }
+
+    @Test
     void readyRefillAddsInventoryAndRemainsReady() {
         // Arrange
         GumballMachine machine = new GumballMachine(2);

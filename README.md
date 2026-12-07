@@ -94,3 +94,9 @@ stateDiagram-v2
 - Зөрчигдсөн инвариант: I3 (`hasCoin == (state == READY)`)
 
 Энэ дараалалд сүүлийн бохь олгогдсоны дараа төлөв SOLD_OUT болж, харин `hasCoin` true хэвээр үлддэг. Итератив гүнзгийрүүлэлтийн ачаар эхлээд богино дарааллуудыг бүрэн шалгасан тул хадгалсан эсрэг жишээ нь загварын хүрээнд хамгийн богино зөрчил юм. Phase B уг зөрчлийг мөн илрүүлсэн: `readyTurnCrankForLastGumballDispensesAndMovesToSoldOut` тестийн `I3 requires hasCoin to be false outside READY` assertion яг энэ зөрчлийг заасан; шалгагч үүнтэй адил нөхцөлийг 4095 дарааллын хүрээнд шалгаж, 196 зөрчилтэй дарааллыг тоолсон.
+
+## D. Эсрэг жишээний regression тест
+
+Phase C-ийн хамгийн богино эсрэг жишээг `regressionLastGumballDispenseClearsCoinAndPreservesInvariant` тестэд яг тэр дарааллаар давтав: эхний үлдэгдэл 1, дараа нь `insertCoin()` болон `turnCrank()`. Тест SOLD_OUT төлөв, тэг үлдэгдэл, олгосон нэг бохь болон I3-ын дагуу `hasCoin == false` байхыг шалгана.
+
+`mvn test -Dtest=GumballMachineTest` командыг үйлдвэрлэлийн засвар хийхээс өмнө ажиллуулахад 18 тестийн 2 нь унаж, алдаа 0, алгассан 0 байв (`BUILD FAILURE`). Шинэ regression тест `I3 requires hasCoin to be false outside READY` шалгалтад унасан: хүлээгдсэн `false`, бодит утга `true` байлаа. Phase B-ийн ижил шилжилтийн тест мөн унасан; бодит үр дүнгийн бүтэн гаралт `results/mvn-test-regression-red.txt` файлд хадгалагдсан.
