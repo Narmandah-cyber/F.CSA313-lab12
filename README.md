@@ -54,3 +54,31 @@ stateDiagram-v2
 ```
 
 `refill(n)` үйлдэлд `n <= 0` бол машины төлөв болон үлдэгдлийг өөрчлөхгүй, `false` буцаана. Энэ нь дээрх 13 үндсэн үйл явдлын шилжилтээс тусад нь авч үзэх хүчингүй оролтын зан төлөв юм.
+
+## B. Шилжилтийн хамрах хүрээний тест
+
+Хүснэгтэд 13 үндсэн шилжилт болон эхлэлийн хоёр тохиолдлыг тус тусад нь тестээр шалгав.
+
+| № | Эх төлөв | Үйл явдал | Guard | Очих төлөв | JUnit тестийн метод |
+|---:|---|---|---|---|---|
+| 1 | IDLE | `insertCoin()` | `true` | READY | `idleInsertCoinAcceptsCoinAndMovesToReady` |
+| 2 | IDLE | `ejectCoin()` | `true` | IDLE | `idleEjectCoinIsIgnored` |
+| 3 | IDLE | `turnCrank()` | `true` | IDLE | `idleTurnCrankIsIgnored` |
+| 4 | IDLE | `refill(n)` | `n > 0` | IDLE | `idleRefillAddsInventoryAndRemainsIdle` |
+| 5 | READY | `insertCoin()` | `true` | READY | `readyInsertCoinReturnsExtraCoinAndRemainsReady` |
+| 6 | READY | `ejectCoin()` | `true` | IDLE | `readyEjectCoinReturnsCoinAndMovesToIdle` |
+| 7 | READY | `turnCrank()` | `gumballs > 1` | IDLE | `readyTurnCrankWithRemainingInventoryDispensesAndMovesToIdle` |
+| 8 | READY | `turnCrank()` | `gumballs == 1` | SOLD_OUT | `readyTurnCrankForLastGumballDispensesAndMovesToSoldOut` |
+| 9 | READY | `refill(n)` | `n > 0` | READY | `readyRefillAddsInventoryAndRemainsReady` |
+| 10 | SOLD_OUT | `insertCoin()` | `true` | SOLD_OUT | `soldOutInsertCoinReturnsCoinAndRemainsSoldOut` |
+| 11 | SOLD_OUT | `ejectCoin()` | `true` | SOLD_OUT | `soldOutEjectCoinIsIgnored` |
+| 12 | SOLD_OUT | `turnCrank()` | `true` | SOLD_OUT | `soldOutTurnCrankIsIgnored` |
+| 13 | SOLD_OUT | `refill(n)` | `n > 0` | IDLE | `soldOutRefillAddsInventoryAndMovesToIdle` |
+| I1 | Эхлэл | `initialize` | `initialGumballs > 0` | IDLE | `initialPositiveInventoryStartsInIdle` |
+| I2 | Эхлэл | `initialize` | `initialGumballs == 0` | SOLD_OUT | `initialZeroInventoryStartsSoldOut` |
+
+Хүчингүй нөхөлтийг тусад нь шалгав: `idleRefillWithZeroLeavesMachineUnchanged` нь IDLE төлөвт `refill(0)`, `readyRefillWithNegativeAmountLeavesMachineUnchanged` нь READY төлөвт `refill(-1)` ажиллуулж, `false` буцаах болон машин өөрчлөгдөхгүй байхыг батална.
+
+`mvn clean test` командыг ажиллуулахад Maven 17 тест илрүүлсэн: 16 нь амжилттай, 1 нь унасан, алдаа 0, алгассан 0; үр дүн `BUILD FAILURE` байв. `readyTurnCrankForLastGumballDispensesAndMovesToSoldOut` тестийн `I3 requires hasCoin to be false outside READY` гэсэн шалгалт унаж, хамгийн сүүлийн бохийг олгосны дараа `hasCoin` нь `true` хэвээр байгааг илрүүлсэн.
+
+Шилжилтийн хамрах хүрээ нь хүснэгтэд жагсаасан үйл явдал бүрийн сонгосон нөхцөлд зөвхөн нэг удаагийн үйлдлийг гүйцэтгэж байгааг батална. Энэ нь бүх боломжит үйл явдлын дараалал болон системийн бүх урт хугацааны зан төлөв зөв болохыг дангаараа батлахгүй.
